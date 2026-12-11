@@ -31,7 +31,7 @@ async function btc() {
     $("#t-next").textContent = `fastest ${fees.fastestFee} · economy ${fees.hourFee} sat/vB`;
     $("#c-rate").value = fees.halfHourFee;
   } catch {}
-  try { const p = await getJSON(`${CONFIG.MEMPOOL_API}/v1/prices`); S.btcUsd = p.USD; } catch {}
+  try { const p = await getJSON("https://mempool.space/api/v1/prices"); S.btcUsd = p.USD > 0 ? p.USD : 0; } catch {}
   try { const p = await getJSON("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd"); S.solUsd = p.solana.usd; } catch {}
   refreshPrices();
 }
@@ -42,7 +42,7 @@ const revealVb = (bytes) => Math.ceil((bytes + 120) / 4) + 110;
 const COMMIT_VB = 160;
 const rate = () => (S.fees ? S.fees[$("#speed").value] || S.fees.halfHourFee : 5);
 const satsUsd = (s) => (S.btcUsd ? (s / 1e8) * S.btcUsd : null);
-const usd = (n) => (n == null ? "—" : n < 1 ? "$" + n.toFixed(2) : "$" + nf(n, n < 100 ? 2 : 0));
+const usd = (n) => (!(n > 0) ? "—" : n < 1 ? "$" + n.toFixed(2) : "$" + nf(n, n < 100 ? 2 : 0));
 function costSats(bytes, r) { return revealVb(bytes) * r + CONFIG.POSTAGE_SATS; }
 function refreshPrices() {
   const r = S.fees?.halfHourFee || 5;
