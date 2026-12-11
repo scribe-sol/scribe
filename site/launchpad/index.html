@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SCRIBE — Runes, native to Solana</title>
+<meta name="description" content="Inscribe a scroll in one transaction. Fixed cap, one SOL price for every wallet, supply sealed forever. Runes, native to Solana." />
+<meta property="og:title" content="SCRIBE — Runes, native to Solana" />
+<meta property="og:description" content="Every name writes its own scroll. Fixed cap, fixed price, no curve to snipe." />
+<meta property="og:image" content="https://www.sigilonsol.fun/assets/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="assets/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="dots" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#/"><span class="logo" id="logo"></span><b>SCRIBE</b></a>
+  <nav id="nav" class="pillnav">
+    <a href="#/scrolls">Scrolls</a><a href="#/inscribe">Inscribe</a><a href="#/bridge">Bitcoin</a><a href="#/runes">Runes</a>
+    <a href="#/docs">Docs</a><a href="#/fees">Fees</a><a href="#/account">Account</a><a href="#/token" class="tkr">$SIGIL</a>
+  </nav>
+  <div class="status">
+    <a class="icon-btn" id="x-link" href="https://x.com/sigildotfun" target="_blank" rel="noopener" aria-label="X">
+      <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <button class="icon-btn" id="sound" title="Sound" aria-label="Toggle sound">♪</button>
+    <button class="btn" id="wallet"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H5a2 2 0 01-2-2zm0 0V6a2 2 0 012-2h11v3M16 13.5h2"/></svg><span>Connect wallet</span></button>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+<div class="netbar mono" id="netbar"></div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="beam" aria-hidden="true"></div>
+    <div class="hero-brand">
+      <img class="hero-mark" src="assets/mark-hero.png" alt="" />
+      <h1 class="wordmark" aria-label="SCRIBE">SCRIBE</h1>
+    </div>
+    <div class="hero-row">
+      <p class="hero-line">Launch fair on Solana.<br /><span>Graduate to Bitcoin.</span></p>
+      <div class="cta">
+        <a class="btn big" href="#/inscribe">Inscribe <span aria-hidden="true">→</span></a>
+        <a class="btn big ghost" href="#/bridge">How graduation works</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="t-etched">—</b><span>scrolls inscribed</span><small>names are unique forever</small></div>
+      <div class="stat"><b id="t-raised">—</b><span>raised by creators</span><small id="t-mints">— mints on-chain</small></div>
+      <div class="stat"><b id="t-tps">—</b><span>Solana TPS, live</span><small>slot <i id="t-slot">—</i></small></div>
+      <div class="stat"><b id="t-runesmc">—</b><span>Bitcoin Runes market</span><small>the meta we're bringing home</small></div>
+    </div>
+  </section>
+
+  <!-- TOP SCROLLS -->
+  <section id="top">
+    <div class="sh"><div><p class="eyebrow">Live now</p><h2>Top scrolls</h2></div><a class="more" href="#/scrolls">All scrolls →</a></div>
+    <div class="scards" id="top-scrolls"></div>
+    <div class="center"><a class="btn ghost" href="#/scrolls" id="view-all">View all scrolls →</a></div>
+  </section>
+
+  <!-- HAPPENING NOW -->
+  <section id="live">
+    <div class="sh split"><div><p class="eyebrow">Live on SCRIBE</p><h2>Happening now</h2></div><p class="muted">Every line is a real transaction on Solana. Click one to check it.</p></div>
+    <div class="feed card" id="feed"><div class="frow empty">Reading the chain…</div></div>
+  </section>
+
+
+  <!-- GRADUATE TO BITCOIN -->
+  <section id="bridge">
+    <div class="bridgegrid">
+      <div>
+        <p class="eyebrow">Graduate to Bitcoin</p>
+        <h2 class="huge">Born on Solana.<br /><em>Held on Bitcoin.</em></h2>
+        <p class="lead">When a scroll seals, its final supply can graduate: SCRIBE etches it as a real Rune on Bitcoin, and a 1:1 bridge opens between the two chains.</p>
+        <ul class="ticks">
+          <li><b>Real Runes.</b> Etched on Bitcoin with the scroll's exact name and supply — tradeable on any Rune marketplace, held in any Bitcoin wallet.</li>
+          <li><b>1:1, always.</b> Every Rune outside custody is matched by a token locked in the Solana vault. Check the numbers below.</li>
+          <li><b>Both ways.</b> Lock on Solana to receive the Rune; send the Rune back to get your tokens on Solana.</li>
+        </ul>
+        <div class="backing card" id="backing"><p class="muted small">Graduated scrolls and their backing show here.</p></div>
+      </div>
+      <div class="bridgebox card">
+        <label>Scroll<select id="b-scroll"><option value="">No graduated scrolls yet</option></select></label>
+        <div class="tabs" id="b-tabs"><button data-d="out" class="on">Solana → Bitcoin</button><button data-d="in">Bitcoin → Solana</button></div>
+        <div id="b-out">
+          <label>Amount<div class="inrow"><input id="b-amt" type="number" min="0" step="any" placeholder="0.0" /><button class="chip" type="button" id="b-max">Max</button></div><small id="b-bal" class="mono">Balance —</small></label>
+          <label>Your Bitcoin address<input id="b-addr" class="mono" placeholder="bc1p… (Taproot recommended)" /></label>
+          <div class="summary mono small" id="b-sum">Tokens lock in the vault; the same amount of the Rune is sent to your address after one Bitcoin confirmation. Network fee only.</div>
+          <button class="btn big wide" id="b-go">Bridge to Bitcoin</button>
+        </div>
+        <div id="b-in" hidden>
+          <p class="small muted">Send the Rune to <b>your personal deposit address</b>. After <span id="b-conf">2</span> confirmations the same amount is released to your connected Solana wallet.</p>
+          <div class="depaddr mono" id="b-dep">Connect a wallet to get your deposit address.</div>
+          <p class="small muted">Send one Rune per transaction, and only graduated Runes — anything else can't be credited.</p>
+        </div>
+        <p class="notice small" id="b-msg"></p>
+        <div id="b-hist" class="small"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="howgrid">
+      <div class="howcopy">
+        <p class="eyebrow">How it works</p>
+        <h2 class="huge">Bitcoin Runes.<br /><em>Solana speed.</em></h2>
+        <p class="lead">Runes made fair launches simple: a name, a cap, an open mint. SCRIBE brings that to Solana, where a block takes 400ms instead of ten minutes.</p>
+        <p class="muted">Every scroll is a standard SPL token with its terms enforced by the program. One price for every wallet, a hard cap, and when the last mint lands the supply is sealed forever.</p>
+        <div class="links"><a href="#/docs">Read the docs →</a><a href="#/verify">Verify a scroll →</a></div>
+      </div>
+      <div class="howcards card">
+        <div class="hc">
+          <div class="mock">
+            <div class="approve">
+              <div class="ah"><img src="assets/mark.png" alt="" /><div><b>Approve inscription</b><small>scribe</small></div></div>
+              <dl><dt>Scroll</dt><dd>QUILL•INK</dd><dt>Cap</dt><dd>10,000 mints</dd><dt>Price</dt><dd>0.01 SOL</dd></dl>
+              <span class="btn sm">Approve</span>
+            </div>
+          </div>
+          <div><p class="num">01</p><h3>One transaction</h3><p>Pick a name, a symbol and the terms. Approve once. The mint, its metadata and your scroll's mark are created together.</p></div>
+        </div>
+        <div class="hc">
+          <div class="mock mintmock">
+            <div class="pillrow"><span class="pill">wallet A · 0.01</span><span class="pill">wallet B · 0.01</span></div>
+            <div class="bar"><i style="width:72%"></i></div>
+            <div class="pillrow"><span class="pill">7,204 / 10,000</span><span class="pill ok">same price</span></div>
+          </div>
+          <div><p class="num">02</p><h3>Fair open mint</h3><p>Anyone mints at the same fixed SOL price, up to the wallet limit. No bonding curve, so there's nothing to snipe.</p></div>
+        </div>
+        <div class="hc">
+          <div class="mock sealmock">
+            <svg viewBox="0 0 80 80" width="64" height="64"><circle cx="40" cy="40" r="30" fill="none" stroke="url(#sg)" stroke-width="3" stroke-dasharray="150 40"/><path d="M28 40l8 8 16-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="sg"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs></svg>
+            <span class="pill">mint authority: none</span>
+          </div>
+          <div><p class="num">03</p><h3>Sealed forever</h3><p>The mint that hits the cap revokes the mint authority in the same transaction. Nobody can ever print more, not even the creator.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY / DOCS -->
+  <section id="docs">
+    <div class="sh"><div><p class="eyebrow">The journey</p><h2>After one approval, the rest runs itself.</h2></div></div>
+    <ol class="journey">
+      <li><b>Inscribe</b><p>Name, symbol, cap, price, wallet limit, premine. One approval in your wallet.</p></li>
+      <li><b>Mint</b><p>The mint opens instantly. Everyone pays the same SOL price; it goes straight to you.</p></li>
+      <li><b>Seal</b><p>Cap reached, or the window closes: supply locks for good. Anyone can seal an expired scroll.</p></li>
+      <li><b>Trade</b><p>A sealed scroll is a normal SPL token. Pair it on any Solana DEX and it trades like anything else.</p></li>
+      <li><b>Graduate</b><p>Sealed scrolls can be etched as real Runes on Bitcoin, with a 1:1 bridge between the chains.</p></li>
+    </ol>
+  </section>
+
+  <!-- ALL SCROLLS -->
+  <section id="sigils">
+    <div class="sh"><div><p class="eyebrow">Browse</p><h2>All scrolls</h2></div></div>
+    <div class="wallgrid">
+      <div>
+        <div class="tabs" id="mint-tabs"><button data-t="minting" class="on">Minting</button><button data-t="upcoming">Upcoming</button><button data-t="sealed">Sealed</button></div>
+        <div class="wall" id="wall"></div>
+      </div>
+      <aside class="pulse card">
+        <h3>Solana pulse</h3>
+        <dl class="mono">
+          <dt>Slot</dt><dd id="p-slot">—</dd><dt>Epoch</dt><dd id="p-epoch">—</dd><dt>Epoch progress</dt><dd id="p-prog">—</dd>
+          <dt>TPS (live)</dt><dd id="p-tps">—</dd><dt>Block time</dt><dd>~400ms</dd><dt>Network</dt><dd id="p-net">—</dd>
+        </dl>
+        <canvas id="tpsspark" width="260" height="60"></canvas>
+      </aside>
+    </div>
+    <div class="tablewrap"><table class="tbl" id="tbl-sigils">
+      <thead><tr><th>Scroll</th><th>Age</th><th>Price</th><th>Minted</th><th>Supply</th><th>Raised</th><th>Status</th></tr></thead>
+      <tbody><tr><td colspan="7" class="empty">Reading the chain…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <!-- INSCRIBE STUDIO -->
+  <section id="etch">
+    <div class="sh"><div><p class="eyebrow">The scriptorium</p><h2>Inscribe a scroll</h2></div></div>
+    <div class="studio">
+      <form id="etch-form" class="card" autocomplete="off">
+        <fieldset><legend>Name &amp; symbol</legend>
+          <label class="wide">Scroll name<input name="name" id="e-name" maxlength="40" placeholder="UNCOMMON•GOODS" required /><small id="e-name-hint" class="mono">A–Z, 0–9, • spacers · unique forever</small></label>
+          <label>Symbol<input name="symbol" maxlength="10" placeholder="INK" required /></label>
+          <label>Divisibility<select name="decimals"><option>0</option><option>2</option><option selected>6</option><option>9</option></select></label>
+        </fieldset>
+        <fieldset><legend>The mint</legend>
+          <label>Mint cap (# mints)<input name="cap" type="number" min="1" value="10000" required /></label>
+          <label>Amount per mint<input name="amount" type="number" min="0" step="any" value="1000" required /></label>
+          <label>SOL per mint<input name="price" type="number" min="0" step="any" value="0.01" required /></label>
+          <label>Max per wallet<input name="maxpw" type="number" min="0" value="10" /><small>0 = unlimited</small></label>
+          <label>Premine %<input name="premine" type="number" min="0" max="50" step="any" value="0" /><small>shown up front</small></label>
+          <label>Hours open<input name="hours" type="number" min="0" value="0" /><small>0 = until cap</small></label>
+        </fieldset>
+        <div class="summary mono" id="e-summary"></div>
+        <div class="row">
+          <button class="btn big" type="submit" id="e-submit">Inscribe on Solana</button>
+          <button class="btn ghost" type="button" id="e-save">Save draft</button>
+          <button class="btn ghost" type="button" id="e-export">Export .json</button>
+        </div>
+        <p class="notice small" id="e-msg"></p>
+      </form>
+      <div class="preview card">
+        <div id="e-stone"></div>
+        <h3 id="e-title">—</h3>
+        <p class="mono small muted" id="e-hash"></p>
+        <p class="small muted">Your name is hashed, the hash seeds the pen. Same name, same scroll — every time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEES -->
+  <section id="fees">
+    <div class="sh"><div><p class="eyebrow">Revenue</p><h2>Where the fees go</h2></div></div>
+    <div class="feegrid">
+      <div class="card flow">
+        <p>Every mint pays a <b><span id="fee-pct">1</span>% SOL fee</b> on top of the mint price, sent on-chain to the protocol treasury and split:</p>
+        <div class="bars">
+          <div style="--w:50%"><span>Buyback &amp; burn <span class="tkr">$SIGIL</span></span><b>50%</b></div>
+          <div style="--w:30%"><span><span class="tkr">$SIGIL</span> holders</span><b>30%</b></div>
+          <div style="--w:20%"><span>Treasury</span><b>20%</b></div>
+        </div>
+        <p class="muted small">The mint price itself goes straight to the creator's wallet in the same transaction.</p>
+      </div>
+      <div class="calc card">
+        <h3>Run the numbers</h3>
+        <label>Mint price (SOL)<input type="number" id="fc-price" value="0.05" step="0.01" min="0" /></label>
+        <label>Mints<input type="number" id="fc-mints" value="1000" min="0" /></label>
+        <dl class="mono" id="fc-out"></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUNES -->
+  <section id="runes">
+    <div class="sh"><div><p class="eyebrow">The meta</p><h2>Bitcoin Runes</h2></div></div>
+    <div class="cards" id="top-runes"></div>
+    <input class="search mono" id="rune-q" placeholder="Search by name or ticker…" />
+    <div class="tablewrap"><table class="tbl sortable" id="tbl-runes">
+      <thead><tr><th data-k="name">Rune</th><th data-k="current_price">Price</th><th data-k="price_change_percentage_24h">24h</th><th data-k="market_cap">Market cap</th><th data-k="total_volume">Vol 24h</th></tr></thead>
+      <tbody><tr><td colspan="5" class="empty">Loading Runes…</td></tr></tbody>
+    </table></div>
+    <p class="muted small">Data: CoinGecko “Runes” category.</p>
+  </section>
+
+  <!-- VERIFY -->
+  <section id="verify">
+    <div class="sh"><div><p class="eyebrow">Trust the ink</p><h2>Verify</h2></div></div>
+    <div class="two">
+      <form class="card" id="v-sol"><h3>Solana mint</h3><p class="muted small">Paste a mint address or scroll name. We read the chain: supply, authority, and whether it was inscribed here.</p>
+        <div class="row"><input class="mono" name="q" placeholder="mint address or NAME" required /><button class="btn">Check</button></div><div class="vout mono" id="v-sol-out"></div></form>
+      <form class="card" id="v-btc"><h3>Bitcoin Rune</h3><p class="muted small">Look up a Rune by name or ticker against the CoinGecko Runes list.</p>
+        <div class="row"><input class="mono" name="q" placeholder="DOG•GO•TO•THE•MOON" required /><button class="btn">Check</button></div><div class="vout mono" id="v-btc-out"></div></form>
+    </div>
+  </section>
+
+  <!-- MATH -->
+  <section id="math">
+    <div class="sh"><div><p class="eyebrow">Mint math</p><h2>Your share</h2></div></div>
+    <div class="calc card wide">
+      <div class="grid5">
+        <label>Mint cap<input type="number" id="mm-cap" value="10000" /></label>
+        <label>Amount / mint<input type="number" id="mm-amt" value="1000" /></label>
+        <label>SOL / mint<input type="number" id="mm-price" value="0.01" step="0.001" /></label>
+        <label>Your mints<input type="number" id="mm-n" value="5" /></label>
+        <label>Premine %<input type="number" id="mm-pre" value="0" /></label>
+      </div>
+      <dl class="mono out" id="mm-out"></dl>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sh"><div><p class="eyebrow">FAQ</p><h2>Questions</h2></div></div>
+    <div class="faq">
+      <details><summary>What is a scroll?</summary><p>A fair-launch SPL token with Rune-style mint terms: a unique name, a cap, a fixed price per mint, and a mark drawn from its name.</p></details>
+      <details><summary>How is it different from a Bitcoin Rune?</summary><p>Same idea — inscribe, open mint, fixed terms — but on Solana: 400ms blocks instead of 10 minutes, fees in fractions of a cent, and it's a standard SPL token from the first mint. No indexer needed; the program is the source of truth.</p></details>
+      <details><summary>Why a fixed price?</summary><p>No bonding curve means no curve to snipe. The first mint and the last mint pay the same.</p></details>
+      <details><summary>Where do fees go?</summary><p>1% of each mint price goes to the treasury on-chain, split 50% buyback &amp; burn, 30% holders, 20% treasury. The mint price goes to the scroll's creator.</p></details>
+      <details><summary>How is the mark drawn?</summary><p>Your name is hashed (FNV-1a), the hash seeds a random generator, and that draws the scroll, the star and the rune. Same name = same scroll, every time. No image files, no AI.</p></details>
+      <details><summary>What does "graduate to Bitcoin" mean?</summary><p>A sealed scroll's full supply is etched as a real Rune on Bitcoin and held in the bridge's custody address. Lock tokens on Solana and the relayer sends you the same amount of the Rune on Bitcoin; send the Rune back and your tokens are released on Solana. Runes outside custody always equal tokens locked in the Solana vault.</p></details>
+      <details><summary>Who holds the Runes in custody?</summary><p>The bridge custody address. The Solana vault is enforced by the program, but the Bitcoin side relies on the bridge operator's keys — that's the trust you take when bridging. The bridge is in testing (Solana devnet + Bitcoin signet) and will move to a multi-signature custody with an independent co-signer before mainnet.</p></details>
+      <details><summary>Why can't every scroll graduate?</summary><p>Rune names can only use letters A–Z, and on Bitcoin mainnet short names are still unlocking over time. A scroll must also be sealed first, so its supply is final.</p></details>
+      <details><summary>Can supply change after sealing?</summary><p>No. Sealing sets the mint authority to none, and there's no freeze authority either.</p></details>
+      <details><summary>What does it cost to inscribe?</summary><p>Only Solana rent for the mint, the scroll account and metadata (~0.02 SOL) plus the network fee.</p></details>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="account">
+    <div class="sh"><div><p class="eyebrow">You</p><h2>Account</h2></div></div>
+    <div class="three">
+      <div class="card"><h3>Wallet</h3><div id="acc-wallet" class="mono small">Not connected.</div></div>
+      <div class="card"><h3>Your scrolls &amp; mints</h3><div id="acc-sigils" class="small">Connect a wallet to see scrolls you inscribed and minted.</div></div>
+      <div class="card"><h3>Saved drafts</h3><div id="acc-drafts" class="small"></div></div>
+    </div>
+  </section>
+
+  <!-- TOKEN -->
+  <section id="token">
+    <div class="sh"><div><p class="eyebrow">Platform token</p><h2 class="tkr">$SIGIL</h2></div></div>
+    <div class="card tokencard">
+      <dl class="mono" id="tok">
+        <dt>CA</dt><dd><span id="tok-ca"></span> <button class="chip" data-copy="ca">Copy CA</button></dd>
+        <dt>Price</dt><dd id="tok-price">—</dd><dt>Market cap</dt><dd id="tok-mc">—</dd>
+        <dt>Liquidity</dt><dd id="tok-liq">—</dd><dt>24h volume</dt><dd id="tok-vol">—</dd>
+        <dt>24h</dt><dd id="tok-ch">—</dd><dt>Chain</dt><dd>Solana</dd>
+      </dl>
+      <div class="row"><a class="btn" id="tok-buy" target="_blank" rel="noopener">Buy on pump.fun</a><a class="btn ghost" id="tok-chart" target="_blank" rel="noopener">Chart</a><a class="btn ghost" id="tok-x" target="_blank" rel="noopener">@sigildotfun</a></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ctaband">
+    <h2 class="huge">Your name.<br /><em>Written in ink.</em></h2>
+    <p class="muted">You see the full cost in SOL before you approve.</p>
+    <a class="btn big" href="#/inscribe">Inscribe <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+
+<footer class="mono small"><span>SCRIBE · runes, native to Solana</span><span id="foot-prog"></span></footer>
+
+<div class="modal" id="modal" hidden><div class="modal-box card"><button class="x" id="modal-x">✕</button><div id="modal-body"></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

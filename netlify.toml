@@ -1,0 +1,24 @@
+[build]
+  command = "npm install && npm run build"
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["tiny-secp256k1", "@solana/web3.js"]
+
+# Token metadata for wallets / explorers:  <uri_base>NAME  ->  JSON,  /img/NAME.svg -> carved image
+[[redirects]]
+  from = "/m/:name"
+  to = "/.netlify/functions/meta?name=:name"
+  status = 200
+[[redirects]]
+  from = "/img/:name"
+  to = "/.netlify/functions/img?name=:name"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

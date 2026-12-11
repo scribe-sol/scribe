@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Sol, Keypair, PublicKey } from "../lib/sol.mjs";
+const R = Object.fromEntries(readFileSync("/tmp/bridge.out", "utf8").trim().split("\n").filter(l => / /.test(l) && !l.startsWith("test")).map(l => l.split(" ")));
+const sol = new Sol({ rpc: "http://127.0.0.1:1", programId: "42PibJRANiXDct1y2PYoCvJVRgfmiMsEaGt6T3UrB9RN", authority: Keypair.generate() });
+const mint = new PublicKey(Buffer.alloc(32, 1));
+const hex = (ix) => ix.data.toString("hex");
+assert.equal(hex(sol.bridgeInIx(mint, Keypair.generate().publicKey, 1500n, Buffer.alloc(32, 7), 2)), R.BRIDGE_IN);
+assert.equal(hex(sol.graduateIx(mint, 220000, 15)), R.GRADUATE);
+assert.equal(hex(sol.pauseIx(mint, true)), R.PAUSE);
+const ev = Sol.events(["Program log: Instruction: BridgeOut", "Program data: " + Buffer.from(R.EVENT, "hex").toString("base64")]);
+assert.equal(ev.length, 1); assert.equal(ev[0].amount, 99n); assert.equal(ev[0].btcAddress, "tb1qexample"); assert.equal(ev[0].nonce, 5n);
+assert.ok(ev[0].mint.equals(mint));
+console.log("sol: all tests passed");

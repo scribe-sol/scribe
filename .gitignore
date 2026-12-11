@@ -1,0 +1,10 @@
+node_modules/
+program/target/
+bridge/.env
+bridge/keys/
+bridge/state.json
+bridge/state.json.tmp
+*.log
+site/js/vendor/
+site/launchpad/js/vendor/
+inscriber/data/

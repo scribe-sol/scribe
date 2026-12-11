@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SCRIBE — Bitcoin history for Solana tokens</title>
+<meta name="description" content="Solana is where tokens live. Bitcoin is where their history lives forever. Inscribe your token's whitepaper, art and milestones on Bitcoin, verified by the creator's wallet." />
+<meta property="og:title" content="SCRIBE — Bitcoin history for Solana tokens" />
+<meta property="og:description" content="Solana is where tokens live. Bitcoin is where their history lives forever." />
+<meta property="og:image" content="https://www.sigilonsol.fun/assets/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="assets/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/archive.css" />
+</head>
+<body>
+<div class="dots" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#/"><span class="logo"><img src="assets/mark.png" alt="" /></span><b>SCRIBE</b></a>
+  <nav id="nav" class="pillnav">
+    <a href="#/archive">Archive a token</a><a href="#/explore">Explore</a><a href="#/how">How it works</a><a href="#/pricing">Pricing</a><a href="#/faq">FAQ</a>
+  </nav>
+  <div class="status">
+    <span class="pill mono hide-sm" title="Bitcoin block height"><i class="live"></i>₿ <b id="st-height">—</b></span>
+    <span class="pill mono hide-sm" title="Bitcoin fee, sats per vbyte">fee <b id="st-fee">—</b></span>
+    <a class="icon-btn" id="x-link" href="https://x.com/sigildotfun" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <button class="btn" id="wallet"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H5a2 2 0 01-2-2zm0 0V6a2 2 0 012-2h11v3M16 13.5h2"/></svg><span>Connect wallet</span></button>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+<div class="netbar mono" id="netbar"></div>
+
+<main id="home-view">
+  <!-- HERO -->
+  <section class="hero arch-hero" id="home">
+    <div class="beam" aria-hidden="true"></div>
+    <div class="hero-brand">
+      <img class="hero-mark" src="assets/mark-hero.png" alt="" />
+      <h1 class="wordmark" aria-label="SCRIBE">SCRIBE</h1>
+    </div>
+    <div class="hero-row">
+      <p class="hero-line">Solana is where tokens live.<br /><span>Bitcoin is where their history lives forever.</span></p>
+      <div class="cta">
+        <a class="btn big" href="#/archive">Archive a token <span aria-hidden="true">→</span></a>
+        <a class="btn big ghost" href="#/explore">Explore archives</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="t-archives">—</b><span>token archives on Bitcoin</span><small id="t-insc">— inscriptions</small></div>
+      <div class="stat"><b id="t-verified">—</b><span>creator-verified</span><small>signed by the token's own wallet</small></div>
+      <div class="stat"><b id="t-height">—</b><span>Bitcoin block height</span><small id="t-next">next block —</small></div>
+      <div class="stat"><b id="t-fee">—</b><span>sats / vbyte right now</span><small id="t-cost1k">1 KB inscription ≈ —</small></div>
+    </div>
+  </section>
+
+  <!-- WHAT GOES ON BITCOIN -->
+  <section id="what">
+    <div class="sh"><div><p class="eyebrow">What you can inscribe</p><h2>A permanent origin story</h2></div><p class="muted shside">Everything is written into Bitcoin itself as Ordinals inscriptions — no servers, no links that rot, nothing anyone can edit later.</p></div>
+    <div class="kinds">
+      <div class="kind card"><span class="kic">¶</span><h3>Whitepaper</h3><p>The original document, or its fingerprint plus summary if it's large. Proof of what you promised on day one.</p></div>
+      <div class="kind card"><span class="kic">✦</span><h3>Artwork</h3><p>Logo, mascot, banners. The art the community rallied around, preserved as it was.</p></div>
+      <div class="kind card"><span class="kic">❡</span><h3>Manifesto</h3><p>The founding words. Why this token exists, in the creator's own voice.</p></div>
+      <div class="kind card"><span class="kic">{ }</span><h3>Token metadata</h3><p>Mint address, supply, authorities and links — pulled straight from Solana and sealed on Bitcoin.</p></div>
+      <div class="kind card"><span class="kic">◷</span><h3>Milestones</h3><p>Launch, listings, holder counts, partnerships — added over time as a linked timeline.</p></div>
+      <div class="kind card"><span class="kic">◈</span><h3>Collectibles</h3><p>Limited Bitcoin artifacts tied to your token, for the people who were there first.</p></div>
+    </div>
+  </section>
+
+  <!-- ARCHIVE A TOKEN -->
+  <section id="archive">
+    <div class="sh"><div><p class="eyebrow">Archive a token</p><h2>Inscribe your token's history</h2></div></div>
+    <div class="flow">
+      <!-- step 1 -->
+      <div class="step card" id="s1">
+        <div class="stephd"><span class="sn">1</span><h3>Find the token</h3></div>
+        <div class="row"><input id="mint-in" class="mono" placeholder="Paste any Solana token mint address" /><button class="btn" id="mint-go">Look up</button></div>
+        <p class="small muted" id="mint-hint">Works with any SPL token — pump.fun, Etchy, Raydium launches, SCRIBE scrolls.</p>
+        <div id="tok"></div>
+      </div>
+      <!-- step 2 -->
+      <div class="step card" id="s2">
+        <div class="stephd"><span class="sn">2</span><h3>Verify the creator</h3></div>
+        <p class="small muted">Sign a message with the wallet that created the token. The signature is inscribed with the archive, so anyone can check it — forever.</p>
+        <div id="verify-box"><p class="small muted">Look up a token first.</p></div>
+      </div>
+      <!-- step 3 -->
+      <div class="step card wide" id="s3">
+        <div class="stephd"><span class="sn">3</span><h3>Choose what to inscribe</h3></div>
+        <div class="adders">
+          <button class="chip" data-add="metadata">+ Token metadata</button>
+          <button class="chip" data-add="whitepaper">+ Whitepaper (file)</button>
+          <button class="chip" data-add="artwork">+ Artwork (image)</button>
+          <button class="chip" data-add="manifesto">+ Manifesto (text)</button>
+          <button class="chip" data-add="milestone">+ Milestone</button>
+        </div>
+        <div id="items"><p class="small muted empty-items">Add at least one item. Token metadata is added automatically when you look up a token.</p></div>
+        <input type="file" id="file-in" hidden />
+      </div>
+      <!-- step 4 -->
+      <div class="step card" id="s4">
+        <div class="stephd"><span class="sn">4</span><h3>Send it to Bitcoin</h3></div>
+        <label class="lbl">Deliver inscriptions to (Bitcoin Taproot address)<input id="btc-addr" class="mono" placeholder="bc1p…" /></label>
+        <label class="lbl">Fee speed<select id="speed"><option value="fastestFee">Fast (~10 min)</option><option value="halfHourFee" selected>Normal (~30 min)</option><option value="hourFee">Economy (~1 hour)</option></select></label>
+        <div class="quote mono" id="quote"><p class="muted">Add items to see the cost.</p></div>
+        <button class="btn big wide" id="inscribe">Inscribe on Bitcoin</button>
+        <p class="notice small" id="ins-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORE -->
+  <section id="explore">
+    <div class="sh"><div><p class="eyebrow">Explore</p><h2>Recently archived</h2></div><p class="muted shside">Every card is a token whose history is on Bitcoin. Open one to see its timeline.</p></div>
+    <div class="agrid" id="explore-grid"></div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="howgrid">
+      <div class="howcopy">
+        <p class="eyebrow">How it works</p>
+        <h2 class="huge">Live on Solana.<br /><em>Remembered on Bitcoin.</em></h2>
+        <p class="lead">Tokens move fast and websites disappear. Bitcoin is the one place built to keep data unchanged for as long as the network runs.</p>
+        <p class="muted">SCRIBE links the two: your token stays on Solana, and its origin story is written into Bitcoin as Ordinals inscriptions, signed by the creator's own wallet and linked into one timeline.</p>
+      </div>
+      <div class="howcards card">
+        <div class="hc"><div class="mock"><div class="sigmock mono"><span class="muted">message</span>SCRIBE archive · mint 6onP…pump<span class="muted">signature</span>4Kq9…x2Fz <b class="ok">✓ creator</b></div></div>
+          <div><p class="num">01</p><h3>Signed by the creator</h3><p>The token's creator signs with their Solana wallet. We check it against who actually created the token on-chain, and the signature goes into the inscription.</p></div></div>
+        <div class="hc"><div class="mock"><div class="tree"><span class="node parent">Genesis</span><span class="line"></span><span class="node">Whitepaper</span><span class="node">Artwork</span><span class="node">Milestone</span></div></div>
+          <div><p class="num">02</p><h3>One linked timeline</h3><p>Each token gets a genesis inscription. Everything added later is inscribed as its child, so Bitcoin itself proves the timeline belongs together.</p></div></div>
+        <div class="hc"><div class="mock"><div class="fp mono"><span class="muted">whitepaper.pdf · 2.1 MB</span>sha256 9f2c…e71a<span class="pill ok">fingerprint inscribed</span></div></div>
+          <div><p class="num">03</p><h3>Big files, small fees</h3><p>Small files go on Bitcoin whole. For big ones we inscribe their fingerprint and a summary, which proves the original never changed for a fraction of the cost.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="sh"><div><p class="eyebrow">Pricing</p><h2>You pay what Bitcoin charges</h2></div></div>
+    <div class="feegrid">
+      <div class="card flow-copy">
+        <p>Bitcoin charges by size. Each inscription costs its <b>network fee</b> (bytes × the current fee rate), a tiny <b>postage</b> amount that stays with the inscription, plus the SCRIBE service fee. You see the full price in SOL before you sign.</p>
+        <div class="bars">
+          <div style="--w:30%"><span>Text, metadata, manifesto (1–5 KB)</span><b id="p-small">—</b></div>
+          <div style="--w:60%"><span>Artwork (50 KB WebP)</span><b id="p-art">—</b></div>
+          <div style="--w:100%"><span>Full whitepaper (300 KB PDF)</span><b id="p-wp">—</b></div>
+        </div>
+        <p class="muted small">At the current fee rate. Prices move with Bitcoin block demand — inscribe when fees are low to save.</p>
+      </div>
+      <div class="card calc">
+        <h3>Estimate a file</h3>
+        <label>File size (KB)<input type="number" id="c-kb" value="20" min="0" step="any" /></label>
+        <label>Fee rate (sats/vB)<input type="number" id="c-rate" value="5" min="1" step="any" /></label>
+        <dl class="mono" id="c-out"></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sh"><div><p class="eyebrow">FAQ</p><h2>Questions</h2></div></div>
+    <div class="faq">
+      <details><summary>Does my token move to Bitcoin?</summary><p>No. Your token stays on Solana exactly as it is. SCRIBE only writes its history to Bitcoin, so nobody's coins are ever held or bridged.</p></details>
+      <details><summary>What is an inscription?</summary><p>Data written directly into a Bitcoin transaction using the Ordinals protocol. It lives on every Bitcoin node and can be viewed in any Ordinals explorer. It can't be edited or deleted.</p></details>
+      <details><summary>How does creator verification work?</summary><p>You sign a short message with your Solana wallet. We check the signing wallet against the token's on-chain creator: its update authority, a verified creator, its mint authority, or the wallet that deployed it. The message and signature are inscribed too, so anyone can re-check it later.</p></details>
+      <details><summary>Can anyone archive a token?</summary><p>Yes — fans and communities can archive any token. Only archives signed by the creator's wallet get the verified badge.</p></details>
+      <details><summary>Why is a big whitepaper expensive?</summary><p>Bitcoin block space is scarce, so every byte costs. For large files SCRIBE offers fingerprint mode: we inscribe the file's SHA-256 fingerprint and a summary, which proves the exact original forever for a few dollars.</p></details>
+      <details><summary>Who owns the inscriptions?</summary><p>You do. They're sent to the Bitcoin address you choose, and they can be held, transferred or given to your community like any other Ordinal.</p></details>
+      <details><summary>Does this compete with Etchy?</summary><p>No — it works alongside it. Etchy and other launchpads are where tokens trade; SCRIBE is where any Solana token's history is kept.</p></details>
+    </div>
+  </section>
+
+  <section class="ctaband">
+    <h2 class="huge">Your token's story.<br /><em>Written in Bitcoin.</em></h2>
+    <p class="muted">Look up your token to see exactly what it costs.</p>
+    <a class="btn big" href="#/archive">Archive a token <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+
+<!-- TOKEN ARCHIVE PAGE -->
+<main id="token-view" hidden>
+  <section class="tview" id="tview"></section>
+</main>
+
+<footer class="mono small"><span>SCRIBE · Bitcoin history for Solana tokens</span><a href="launchpad/">Launchpad (beta)</a></footer>
+<div class="modal" id="modal" hidden><div class="modal-box card"><button class="x" id="modal-x">✕</button><div id="modal-body"></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="js/archive.js"></script>
+</body>
+</html>

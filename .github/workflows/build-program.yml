@@ -1,0 +1,29 @@
+# Builds the SCRIBE program as sBPFv3 (required for new deployments since SIMD-0500)
+# and publishes scribe.so as a workflow artifact. Runs on every push to program/.
+name: build-program
+on:
+  push:
+    paths: ["program/**", ".github/workflows/build-program.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Agave (Solana) CLI 4.3+
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+      - name: Layout tests (instruction / account bytes)
+        run: cargo test --test layout
+      - name: Build sBPFv3
+        run: |
+          solana --version
+          cargo build-sbf --arch v3
+          ls -la target/deploy
+      - name: Check ELF is sBPFv3 (e_flags = 3)
+        run: python3 -c "import struct;d=open('target/deploy/sigil.so','rb').read();f=struct.unpack_from('<I',d,48)[0];print('e_flags',f);assert f==3"
+      - uses: actions/upload-artifact@v4
+        with: { name: scribe-program, path: program/target/deploy/sigil.so }
