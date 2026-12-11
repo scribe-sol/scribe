@@ -9,6 +9,7 @@ NODE_VERSION = "22"
 [functions]
   node_bundler = "esbuild"
   external_node_modules = ["tiny-secp256k1"]
+  included_files = ["node_modules/tiny-secp256k1/lib/*.wasm"]
 
 # Token metadata for wallets / explorers:  <uri_base>NAME  ->  JSON,  /img/NAME.svg -> carved image
 [[redirects]]
