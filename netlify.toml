@@ -8,7 +8,7 @@ NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["tiny-secp256k1", "@solana/web3.js"]
+  external_node_modules = ["tiny-secp256k1"]
 
 # Token metadata for wallets / explorers:  <uri_base>NAME  ->  JSON,  /img/NAME.svg -> carved image
 [[redirects]]
