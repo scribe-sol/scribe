@@ -14,5 +14,5 @@ export const CONFIG = {
   POSTAGE_SATS: 330,            // sats kept inside each inscription
   SERVICE_FEE_SOL: 0.02,        // SCRIBE fee per inscription
   DIRECT_MAX_KB: 120,           // above this, whitepapers default to fingerprint mode
-  X_URL: "https://x.com/sigildotfun",
+  X_URL: "https://x.com/ScribeSolona",
 };
