@@ -9,7 +9,8 @@ import { makeService, config as cfgFromEnv } from "../../inscriber/lib/service.m
 import { BlobStore } from "../../inscriber/lib/stores.mjs";
 
 export async function service() {
-  const blobs = getStore("scribe");
+  // mainnet keeps its own store, so test-network orders and archives never mix with real ones
+  const blobs = getStore(process.env.BTC_NETWORK === "mainnet" ? "scribe-mainnet" : "scribe");
   const E = { ...process.env };
   const mainnet = E.BTC_NETWORK === "mainnet";
   if (!E.SERVICE_SEED || !E.TREASURY) {
