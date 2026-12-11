@@ -173,7 +173,10 @@ function renderVerify() {
 }
 
 // ── items to inscribe ──
-const KIND = { metadata: ["{ }", "Token metadata"], whitepaper: ["¶", "Whitepaper"], artwork: ["✦", "Artwork"], manifesto: ["❡", "Manifesto"], milestone: ["◷", "Milestone"] };
+const KIND = { metadata: ["{ }", "Token metadata"], whitepaper: ["¶", "Whitepaper"], artwork: ["✦", "Artwork"], manifesto: ["❡", "Manifesto"], milestone: ["◷", "Milestone"], collectible: ["◈", "Collectibles"] };
+const EDITION_VB = 175; // a delegate edition reveal: points at the artwork instead of re-inscribing it
+const qtyOf = (it) => (it.kind === "collectible" ? Math.max(1, Math.min(100, it.qty | 0)) : 1);
+const itemSats = (it, r) => (it.kind === "collectible" ? qtyOf(it) * (EDITION_VB * r + CONFIG.POSTAGE_SATS) : costSats(it.bytes, r));
 async function gzipSize(bytes) {
   try { const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip")); return (await new Response(cs).arrayBuffer()).byteLength; } catch { return bytes.length; }
 }
@@ -186,6 +189,7 @@ function metadataJSON(t) {
 async function addItem(kind, file) {
   const it = { id: ++uid, kind, mode: "direct", text: "", title: "", file: null, bytes: 0, size: 0, hash: null, url: null };
   if (kind === "metadata") { if (!S.token) return toast("Look up a token first."); it.text = metadataJSON(S.token); }
+  if (kind === "collectible") { if (S.items.some((x) => x.kind === "collectible")) return toast("One collectibles drop per order."); it.qty = 21; it.title = S.token ? `${S.token.symbol || S.token.name} collectible` : ""; }
   if (kind === "whitepaper" || kind === "artwork") {
     if (!file) { const fi = $("#file-in"); fi.accept = kind === "artwork" ? "image/*" : ".pdf,.md,.txt,.html"; fi.onchange = () => fi.files[0] && addItem(kind, fi.files[0]); fi.value = ""; fi.click(); return; }
     it.file = file; it.size = file.size; it.buf = await file.arrayBuffer(); it.hash = await sha256Hex(it.buf);
@@ -196,6 +200,7 @@ async function addItem(kind, file) {
   await measure(it); renderItems();
 }
 async function measure(it) {
+  if (it.kind === "collectible") { it.bytes = 0; return; }
   if (it.kind === "whitepaper" && it.mode === "fingerprint") {
     it.bytes = new TextEncoder().encode(JSON.stringify({ p: "scribe", type: "whitepaper-fingerprint", sha256: it.hash, file: it.file.name, size: it.size, summary: it.text || "" })).length;
   } else if (it.buf) it.bytes = it.kind === "artwork" ? it.buf.byteLength : await gzipSize(new Uint8Array(it.buf));
@@ -207,8 +212,12 @@ function renderItems() {
   const r = rate();
   box.innerHTML = S.items.map((it) => {
     const [ic, label] = KIND[it.kind];
-    const s = costSats(it.bytes, r);
+    const s = itemSats(it, r);
     let body = "";
+    if (it.kind === "collectible") { const art = S.items.some((x) => x.kind === "artwork");
+      body = `<input type="text" data-ti="${it.id}" placeholder="Collection name" value="${esc(it.title)}" />
+      <div class="meta">Editions <input type="number" min="1" max="100" data-q="${it.id}" value="${qtyOf(it)}" style="width:80px;display:inline-block" /> · each one shows this order's artwork, numbered #1…#${qtyOf(it)}, sent to your wallet to give away or sell</div>
+      ${art ? "" : `<p class="small" style="color:#ffd58a">Add an artwork to this order — the collectibles display it.</p>`}`; }
     if (it.kind === "metadata") body = `<div class="meta">${esc(S.token?.name || "")} · mint, supply, authorities, links — read from Solana</div>`;
     if (it.kind === "manifesto") body = `<textarea data-t="${it.id}" placeholder="Why this token exists, in your words…">${esc(it.text)}</textarea>`;
     if (it.kind === "milestone") body = `<input type="text" data-ti="${it.id}" placeholder="Milestone title (e.g. 10,000 holders)" value="${esc(it.title)}" /><textarea data-t="${it.id}" placeholder="What happened">${esc(it.text)}</textarea>`;
@@ -217,18 +226,18 @@ function renderItems() {
       <div class="modes"><button class="chip ${it.mode === "direct" ? "on" : ""}" data-mode="direct" data-i="${it.id}">Inscribe whole file</button><button class="chip ${it.mode === "fingerprint" ? "on" : ""}" data-mode="fingerprint" data-i="${it.id}">Fingerprint + summary</button></div>
       ${it.mode === "fingerprint" ? `<textarea data-t="${it.id}" placeholder="Short summary inscribed with the fingerprint">${esc(it.text)}</textarea>` : ""}`;
     return `<div class="item"><span class="ik">${ic}</span><div><h4>${label}${it.kind === "whitepaper" ? (it.mode === "fingerprint" ? " · fingerprint" : " · full file") : ""}</h4>${body}</div>
-      <div class="cost">${nf(s, 0)} sats<small>${kb(it.bytes)} on chain · ${usd(satsUsd(s))}</small><button class="x" data-del="${it.id}" title="Remove">✕</button></div></div>`;
+      <div class="cost">${nf(s, 0)} sats<small>${it.kind === "collectible" ? qtyOf(it) + " × ~" + EDITION_VB + " vB" : kb(it.bytes) + " on chain"} · ${usd(satsUsd(s))}</small><button class="x" data-del="${it.id}" title="Remove">✕</button></div></div>`;
   }).join("");
   renderQuote();
 }
 function renderQuote() {
   const box = $("#quote");
   if (!S.items.length) { box.innerHTML = `<p class="muted">Add items to see the cost.</p>`; return; }
-  const r = rate(), n = S.items.length;
-  const net = S.items.reduce((a, it) => a + revealVb(it.bytes) * r, 0) + COMMIT_VB * r;
+  const r = rate(), n = S.items.reduce((a, it) => a + qtyOf(it), 0);
+  const net = S.items.reduce((a, it) => a + (it.kind === "collectible" ? qtyOf(it) * EDITION_VB : revealVb(it.bytes)) * r, 0) + COMMIT_VB * r * (S.items.some((x) => x.kind === "collectible") ? 2 : 1);
   const post = n * CONFIG.POSTAGE_SATS, btcTotal = net + post;
   const btcInSol = S.btcUsd && S.solUsd ? (btcTotal / 1e8) * S.btcUsd / S.solUsd : null;
-  const svc = n * CONFIG.SERVICE_FEE_SOL;
+  const svc = S.items.reduce((a, it) => a + (it.kind === "collectible" ? 0.002 * qtyOf(it) : CONFIG.SERVICE_FEE_SOL), 0);
   const totalSol = btcInSol == null ? null : btcInSol + svc;
   box.innerHTML = `<dl><dt>Inscriptions</dt><dd>${n}${S.verified ? " · ✓ verified" : ""}</dd><dt>Bitcoin network fee</dt><dd>${nf(net, 0)} sats @ ${r} sat/vB</dd>
     <dt>Postage</dt><dd>${nf(post, 0)} sats</dd><dt>Bitcoin total</dt><dd>${nf(btcTotal, 0)} sats · ${usd(satsUsd(btcTotal))}</dd>
@@ -239,6 +248,7 @@ async function inscribe() {
   try {
     if (!S.token) throw new Error("Look up a token first.");
     if (!S.items.length) throw new Error("Add something to inscribe.");
+    if (S.items.some((x) => x.kind === "collectible") && !S.items.some((x) => x.kind === "artwork")) throw new Error("Collectibles need an artwork in the same order.");
     const addr = $("#btc-addr").value.trim();
     const hrp = CONFIG.BTC_NETWORK === "mainnet" ? "bc1p" : "tb1p";
     if (!new RegExp(`^${hrp}[02-9ac-hj-np-z]{58}$`).test(addr) && !DEMO) throw new Error(`Use a Bitcoin Taproot address (starts with ${hrp}) — Ordinals wallets like Xverse, Unisat or Leather give you one.`);
@@ -247,7 +257,7 @@ async function inscribe() {
     // live: create order (server re-checks everything and quotes exactly) → pay in SOL → watch it land on Bitcoin
     msg.className = "notice small"; msg.textContent = "Preparing your order…";
     const body = { mint: S.token.mint, btcAddress: addr, speed: $("#speed").value, verification: S.verified,
-      items: await Promise.all(S.items.map(async (it) => ({ kind: it.kind, mode: it.mode, title: it.title, text: it.text, name: it.file?.name, size: it.size, sha256: it.hash,
+      items: await Promise.all(S.items.map(async (it) => ({ kind: it.kind, mode: it.mode, quantity: it.kind === "collectible" ? qtyOf(it) : undefined, source: it.kind === "collectible" ? "order" : undefined, title: it.title, text: it.text, name: it.file?.name, size: it.size, sha256: it.hash,
         data: it.buf && it.mode !== "fingerprint" ? b64(it.buf) : null }))) };
     const o = await API("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     S.order = o;
@@ -389,14 +399,15 @@ $("#mint-go").onclick = doLookup;
 $("#mint-in").addEventListener("keydown", (e) => e.key === "Enter" && doLookup());
 $(".adders").onclick = (e) => { const b = e.target.closest("[data-add]"); if (b) addItem(b.dataset.add); };
 $("#items").addEventListener("input", async (e) => {
-  const t = e.target.dataset.t, ti = e.target.dataset.ti;
-  const it = S.items.find((x) => x.id === +(t || ti)); if (!it) return;
-  if (t) it.text = e.target.value; else it.title = e.target.value;
+  const t = e.target.dataset.t, ti = e.target.dataset.ti, q = e.target.dataset.q;
+  const it = S.items.find((x) => x.id === +(t || ti || q)); if (!it) return;
+  if (q) it.qty = +e.target.value; else if (t) it.text = e.target.value; else it.title = e.target.value;
   await measure(it);
-  const cost = e.target.closest(".item")?.querySelector(".cost"); const s = costSats(it.bytes, rate());
+  const cost = e.target.closest(".item")?.querySelector(".cost"); const s = itemSats(it, rate());
   if (cost) cost.firstChild.textContent = nf(s, 0) + " sats";
   renderQuote();
 });
+$("#items").addEventListener("change", (e) => { if (e.target.dataset.q) renderItems(); });
 $("#items").addEventListener("click", async (e) => {
   const d = e.target.closest("[data-del]"); if (d) { S.items = S.items.filter((x) => x.id !== +d.dataset.del); return renderItems(); }
   const m = e.target.closest("[data-mode]"); if (m) { const it = S.items.find((x) => x.id === +m.dataset.i); it.mode = m.dataset.mode; await measure(it); renderItems(); }

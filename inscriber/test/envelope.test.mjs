@@ -24,4 +24,8 @@ assert.equal(i2.tags.contentType, "image/webp"); assert.equal(Buffer.from(i2.bod
 assert.deepEqual(CBOR.decode(cbor({ a: 1, b: "x", c: [true, null] })), { a: 1, b: "x", c: [true, null] });
 assert.equal(inscriptionIdBytes("ab".repeat(32) + "i0").length, 32);
 assert.equal(inscriptionIdBytes("ab".repeat(32) + "i256").toString("hex").slice(64), "0001");
+const del = envelopeScript(xonly, { delegate: "cd".repeat(32) + "i0", metadata: { p: "scribe", type: "collectible", edition: 7, of: 100 } });
+const [d] = parseWitness([...dummy, del.script, cb]);
+assert.equal(d.tags.delegate, "cd".repeat(32) + "i0"); assert.equal(d.tags.metadata.edition, 7); assert.equal(d.body.length, 0); assert.equal(d.tags.contentType, undefined);
+assert.ok(del.script.length < 140, "delegate envelope is tiny: " + del.script.length);
 console.log("envelope: all tests passed (verified with micro-ordinals parser)");

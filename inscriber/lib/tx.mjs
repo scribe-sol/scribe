@@ -110,18 +110,38 @@ export function planOrder({ wallet, specs, parent, fundingUtxos, feeRate, dest }
     inscriptions.push({ id: parentId, kind: specs[0].kind, genesis: true, holder: wallet.keeper.address });
     rest = specs.slice(1);
   }
-  if (rest.length) {
+  const children = rest.filter((s) => !s.edition), editions = rest.filter((s) => s.edition);
+  const idOf = []; // spec index (in `specs`) -> inscription id, for delegate references
+  if (specs[0]?.genesis) idOf[0] = parentId;
+  if (children.length) {
     if (!parentId) throw new Error("no archive root (genesis) for this token");
-    const commits = rest.map((s) => wallet.commitFor({ ...s, parent: parentId }));
+    const commits = children.map((s) => wallet.commitFor({ ...s, parent: parentId }));
     const values = commits.map((cm) => revealCost({ wallet, commit: cm, withParent: true, dest, feeRate }));
     const c = buildCommit({ wallet, outputs: commits.map((cm, i) => ({ script: cm.output, value: values[i] })), fundingUtxos: funds, feeRate });
     txs.push({ kind: "commit", hex: c.hex, txid: c.txid }); useChange(c);
     commits.forEach((cm, i) => {
       const r = buildReveal({ wallet, commit: cm, commitUtxo: { txid: c.txid, vout: i, value: values[i] }, parentUtxo, dest, feeRate });
       txs.push({ kind: "reveal", hex: r.hex, txid: r.txid });
-      inscriptions.push({ id: `${r.txid}i0`, kind: rest[i].kind, parent: parentId, holder: dest });
+      inscriptions.push({ id: `${r.txid}i0`, kind: children[i].kind, parent: parentId, holder: dest });
+      idOf[specs.indexOf(children[i])] = `${r.txid}i0`;
       parentUtxo = { txid: r.txid, vout: 0, value: POSTAGE };
     });
   }
-  return { txs, inscriptions, parent: { id: parentId, utxo: parentUtxo }, fundsLeft: funds };
+  if (editions.length) {
+    // collectibles: tiny inscriptions that delegate their content to an artwork inscription. Independent
+    // reveals (no parent chain), so any number can confirm in the same block.
+    const resolved = editions.map((s) => ({ ...s, delegate: typeof s.delegate === "number" ? idOf[s.delegate] : s.delegate }));
+    if (resolved.some((s) => !s.delegate)) throw new Error("collectible has no artwork to point at");
+    const commits = resolved.map((s) => wallet.commitFor(s));
+    const values = commits.map((cm) => revealCost({ wallet, commit: cm, withParent: false, dest, feeRate }));
+    const c = buildCommit({ wallet, outputs: commits.map((cm, i) => ({ script: cm.output, value: values[i] })), fundingUtxos: funds, feeRate });
+    txs.push({ kind: "commit-editions", hex: c.hex, txid: c.txid }); useChange(c);
+    commits.forEach((cm, i) => {
+      const r = buildReveal({ wallet, commit: cm, commitUtxo: { txid: c.txid, vout: i, value: values[i] }, dest, feeRate });
+      txs.push({ kind: "reveal-edition", hex: r.hex, txid: r.txid });
+      inscriptions.push({ id: `${r.txid}i0`, kind: "collectible", delegate: resolved[i].delegate, holder: dest, edition: resolved[i].metadata?.edition });
+    });
+  }
+  const childReveals = children.length + (specs[0]?.genesis ? 1 : 0);
+  return { txs, inscriptions, parent: { id: parentId, utxo: parentUtxo }, fundsLeft: funds, chained: childReveals };
 }

@@ -1,16 +1,13 @@
 {
-  "name": "inscriber",
+  "name": "scribe-inscriber",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "lib": "lib",
-    "test": "test"
-  },
+  "description": "SCRIBE: inscribes Solana token history onto Bitcoin as Ordinals",
+  "main": "server.mjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node test/envelope.test.mjs && node test/tx.test.mjs && node test/service.sim.mjs && node test/collectibles.sim.mjs",
+    "start": "node server.mjs",
+    "init": "node init.mjs"
   },
-  "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
@@ -19,5 +16,6 @@
     "bitcoinjs-lib": "^6.1.10",
     "micro-ordinals": "^0.4.0",
     "tiny-secp256k1": "^2.2.5"
-  }
+  },
+  "type": "module"
 }

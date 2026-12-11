@@ -26,3 +26,20 @@ Tests: `node test/envelope.test.mjs && node test/tx.test.mjs && node test/servic
 - Keep only a small BTC float in the funding wallet; top it up from revenue.
 - Refunds for failed orders are manual for now (status `paid` with `lastError`).
 - Put the server behind HTTPS with rate limits; set `ALLOW_ORIGIN` to your domain.
+
+## Collectibles (editions)
+
+An order can include `{ kind: "collectible", quantity: 1–100, source: "order" }` next to an `artwork` item.
+The artwork is inscribed once, as a child in the token's archive. Each edition is a tiny inscription (~175 vB)
+that uses the Ordinals **delegate** tag (11) to show that artwork. Its CBOR metadata carries `edition`/`of`.
+Editions are independent reveals with no parent chain, so all of them can confirm in one block. They're
+delivered to the buyer's Taproot address. The service fee per edition is a tenth of a normal inscription's.
+
+## Unconfirmed-chain limit
+
+Archive children chain through the root inscription, and Bitcoin relays at most 25 unconfirmed transactions
+per chain. The service tracks each archive's unconfirmed depth. Once another order would push it past 20,
+the order stays `paid` with a note ("waiting for the previous Bitcoin block to confirm") and goes through
+automatically after the next confirmation.
+
+`npm test` runs all suites. CI runs them on every push (`.github/workflows/test.yml`).

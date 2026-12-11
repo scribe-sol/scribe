@@ -87,6 +87,16 @@ function buildSpecs(req, token, verification, hasArchive) {
         if (!ct) throw new Error("whitepaper must be PDF, Markdown, HTML or text");
         specs.push({ kind: "whitepaper", title: "Whitepaper", contentType: ct, body: buf, metadata: { ...meta, sha256: createHash("sha256").update(buf).digest("hex"), file: it.name || null } });
       }
+    } else if (it.kind === "collectible") {
+      const qty = Math.floor(Number(it.quantity));
+      if (!(qty >= 1 && qty <= 100)) throw new Error("collectibles: 1–100 editions");
+      let delegate;
+      if (it.source === "order") {
+        delegate = specs.findIndex((x) => x.kind === "artwork");
+        if (delegate < 0) throw new Error("add an artwork to this order for the collectibles to show");
+      } else if (/^[0-9a-f]{64}i\d+$/.test(it.source || "")) delegate = it.source;
+      else throw new Error("collectibles need an artwork");
+      for (let n = 1; n <= qty; n++) specs.push({ edition: true, kind: "collectible", title: `Collectible #${n}/${qty}`, delegate, body: Buffer.alloc(0), metadata: { ...meta, edition: n, of: qty, name: (it.title || `${token.symbol || "Archive"} collectible`).slice(0, 80) } });
     } else throw new Error("unknown item kind " + it.kind);
   }
   if (!specs.length) throw new Error("nothing to inscribe");
@@ -100,10 +110,11 @@ function quoteSats(specs, feeRate, dest) {
   const hasGenesis = specs[0]?.genesis;
   const dummyParent = "00".repeat(32) + "i0";
   specs.forEach((s, i) => {
-    const cm = w.commitFor(hasGenesis && i === 0 ? s : { ...s, parent: dummyParent });
-    sats += revealCost({ wallet: w, commit: cm, withParent: !(hasGenesis && i === 0), dest: hasGenesis && i === 0 ? w.keeper.address : dest, feeRate });
+    const g = hasGenesis && i === 0;
+    const cm = w.commitFor(g ? s : s.edition ? { ...s, delegate: dummyParent } : { ...s, parent: dummyParent });
+    sats += revealCost({ wallet: w, commit: cm, withParent: !g && !s.edition, dest: g ? w.keeper.address : dest, feeRate });
   });
-  const commits = (hasGenesis ? 1 : 0) + (specs.length - (hasGenesis ? 1 : 0) > 0 ? 1 : 0);
+  const commits = (hasGenesis ? 1 : 0) + (specs.some((s) => !s.genesis && !s.edition) ? 1 : 0) + (specs.some((s) => s.edition) ? 1 : 0);
   sats += commits * Math.ceil((10.5 + 57.5 * 2 + 43 * (specs.length + 1)) * feeRate);
   return sats;
 }
@@ -127,7 +138,7 @@ async function createOrder(req) {
   const sats = quoteSats(specs, feeRate, req.btcAddress);
   const { btcUsd, solUsd } = await deps.prices();
   const btcInSol = (sats / 1e8) * btcUsd / solUsd * (1 + CFG.fxBuffer);
-  const amountSol = btcInSol + CFG.serviceFeeSol * specs.length;
+  const amountSol = btcInSol + specs.reduce((a, s) => a + (s.edition ? CFG.serviceFeeSol / 10 : CFG.serviceFeeSol), 0);
   const id = randomBytes(8).toString("hex");
   const reference = Keypair.generate().publicKey.toBase58();
   const order = {
@@ -143,7 +154,7 @@ async function createOrder(req) {
 }
 const publicOrder = (o) => ({ id: o.id, status: o.status, mint: o.mint, symbol: o.symbol, btcAddress: o.btcAddress, feeRate: o.feeRate, sats: o.sats,
   amountLamports: o.amountLamports, amountSol: o.amountLamports / LAMPORTS_PER_SOL, treasury: o.treasury, reference: o.reference, expiresAt: o.expiresAt,
-  verified: o.verification?.verified || false, items: o.items, inscriptions: o.inscriptions || [], error: o.error || null, paidSig: o.paidSig || null });
+  verified: o.verification?.verified || false, items: o.items, inscriptions: o.inscriptions || [], error: o.error || null, note: o.note || null, paidSig: o.paidSig || null });
 
 // ── worker: payments ──
 async function checkPayment(o, S) {
@@ -175,11 +186,21 @@ async function inscribe(o, S, save) {
     // one order per archive at a time: children must chain from the latest parent
     if (Object.values(S.orders).some((x) => x !== o && x.mint === o.mint && x.status === "inscribing")) return;
     const specs = buildSpecs({ items: o.payload }, token, o.verification, !!archive);
+    // Bitcoin relays at most 25 unconfirmed transactions in a chain. Children chain through the archive root,
+    // so a busy archive waits for a confirmation instead of failing.
+    const adds = specs.filter((x) => !x.edition && !x.genesis).length;
+    if (archive && (archive.chainDepth || 0) + adds > 20) {
+      const st = await deps.esplora(`/tx/${archive.root.utxo.txid}/status`).catch(() => ({}));
+      if (!st.confirmed) { o.note = "waiting for the previous Bitcoin block to confirm"; return; }
+      archive.chainDepth = 0;
+    }
     const rates = await deps.feeRates();
     const feeRate = Math.max(o.feeRate, Math.min(rates[o.speed] || o.feeRate, o.feeRate * 1.5)); // we absorb moderate fee spikes
     const funding = (await deps.utxos(w.funding.address)).filter((u) => u.value > POSTAGE);
     const plan = planOrder({ wallet: w, specs, parent: archive ? archive.root : null, fundingUtxos: funding, feeRate, dest: o.btcAddress });
-    o.plan = { txs: plan.txs.map((t) => ({ ...t, sent: false })), inscriptions: plan.inscriptions.map((x, i) => ({ ...x, title: specs[i].title, contentType: specs[i].contentType })), parent: plan.parent };
+    o.plan = { txs: plan.txs.map((t) => ({ ...t, sent: false })), parent: plan.parent, chained: plan.chained,
+      inscriptions: plan.inscriptions.map((x) => { const sp = specs.find((q) => q.kind === x.kind && !q._used && (q.genesis === !!x.genesis)) || {}; sp._used = true; return { ...x, title: sp.title || x.kind, contentType: sp.contentType || (x.delegate ? "delegate" : null) }; }) };
+    delete o.note;
     o.status = "inscribing"; await save();
   }
   for (const t of o.plan.txs) {
@@ -190,8 +211,11 @@ async function inscribe(o, S, save) {
   // record archive
   const a = (S.archives[o.mint] ||= { mint: o.mint, name: o.name, symbol: o.symbol, image: o.image, verified: false, entries: [], createdAt: Date.now() });
   a.root = o.plan.parent;
+  a.chainDepth = (a.chainDepth || 0) + (o.plan.chained || 0);
   if (o.verification?.verified) { a.verified = true; a.signer = o.verification.signer; }
-  for (const ins of o.plan.inscriptions) a.entries.push({ id: ins.id, kind: ins.kind, title: ins.title, contentType: ins.contentType, genesis: !!ins.genesis, parent: ins.parent || null, holder: ins.holder, at: Date.now(), order: o.id });
+  const eds = o.plan.inscriptions.filter((x) => x.kind === "collectible");
+  for (const ins of o.plan.inscriptions) if (ins.kind !== "collectible") a.entries.push({ id: ins.id, kind: ins.kind, title: ins.title, contentType: ins.contentType, genesis: !!ins.genesis, parent: ins.parent || null, holder: ins.holder, at: Date.now(), order: o.id });
+  if (eds.length) a.entries.push({ id: eds[0].id, kind: "collectibles", title: `Collectibles ×${eds.length}`, contentType: "delegate", delegate: eds[0].delegate, editions: eds.map((x) => x.id), holder: o.btcAddress, at: Date.now(), order: o.id });
   o.inscriptions = o.plan.inscriptions.map((x) => ({ id: x.id, kind: x.kind, title: x.title }));
   for (const t of o.plan.txs) delete t.hex;
   o.status = "done"; o.doneAt = Date.now(); delete o.payload; await save();
