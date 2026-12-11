@@ -2,12 +2,12 @@
 export const CONFIG = {
   // Solana RPC used to look up tokens (mainnet). Use a private RPC (Helius etc.) in production.
   SOL_RPC: "https://api.mainnet-beta.solana.com",
-  // Bitcoin data (fees, block height, BTC price). mempool.space allows browser requests.
-  MEMPOOL_API: "https://mempool.space/signet/api",
-  // TESTNET settings (Bitcoin signet + Solana devnet payments). For mainnet: ordinals.com, "mainnet", mainnet RPC.
-  ORD_EXPLORER: "https://signet.ordinals.com/inscription/",
-  BTC_NETWORK: "signet",
-  PAY_RPC: "https://api.devnet.solana.com",
+  // Bitcoin data (fees, block height). mempool.space allows browser requests.
+  MEMPOOL_API: "https://mempool.space/api",
+  // MAINNET: Bitcoin mainnet inscriptions, payments in SOL on Solana mainnet.
+  ORD_EXPLORER: "https://ordinals.com/inscription/",
+  BTC_NETWORK: "mainnet",
+  PAY_RPC: "https://api.mainnet-beta.solana.com",
   // Inscription service backend. Empty = orders can't be submitted yet ("opening soon").
   INSCRIBE_API: "/", // same-origin Netlify functions
   // Pricing knobs (shown to users before they sign)
