@@ -154,26 +154,34 @@ async function createOrder(req) {
 }
 const publicOrder = (o) => ({ id: o.id, status: o.status, mint: o.mint, symbol: o.symbol, btcAddress: o.btcAddress, feeRate: o.feeRate, sats: o.sats,
   amountLamports: o.amountLamports, amountSol: o.amountLamports / LAMPORTS_PER_SOL, treasury: o.treasury, reference: o.reference, expiresAt: o.expiresAt,
-  verified: o.verification?.verified || false, items: o.items, inscriptions: o.inscriptions || [], error: o.error || null, note: o.note || null, paidSig: o.paidSig || null });
+  verified: o.verification?.verified || false, items: o.items, inscriptions: o.inscriptions || [], error: o.error || null, note: o.note || null, lastError: o.lastError || null, paidSig: o.paidSig || null });
 
 // ── worker: payments ──
 async function checkPayment(o, S) {
   if (Date.now() > o.expiresAt + 10 * 60e3) { o.status = "expired"; return; }
-  const sigs = await deps.pay.getSignaturesForAddress(new PublicKey(o.reference), { limit: 10 });
-  for (const s of sigs) {
-    if (s.err) continue;
-    const tx = await deps.pay.getTransaction(s.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
-    if (!tx || tx.meta?.err) continue;
+  const used = (sig) => Object.values(S.orders).some((x) => x.paidSig === sig); // one payment, one order
+  const received = async (sig) => {
+    const tx = await deps.pay.getTransaction(sig, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
+    if (!tx || tx.meta?.err) return null;
     const keys = (tx.transaction.message.staticAccountKeys || tx.transaction.message.accountKeys).map((k) => k.toBase58());
     const ti = keys.indexOf(o.treasury);
-    if (ti < 0 || !keys.includes(o.reference)) continue;
-    const received = tx.meta.postBalances[ti] - tx.meta.preBalances[ti];
-    if (received >= o.amountLamports) {
-      if (Object.values(S.orders).some((x) => x.paidSig === s.signature)) continue; // one payment, one order
-      o.status = "paid"; o.paidSig = s.signature; o.paidAt = Date.now();
-      log("paid", o.id, s.signature);
-      return;
-    }
+    if (ti < 0) return null;
+    return { amount: tx.meta.postBalances[ti] - tx.meta.preBalances[ti], hasRef: keys.includes(o.reference) };
+  };
+  const pay = (sig, how) => { o.status = "paid"; o.paidSig = sig; o.paidAt = Date.now(); delete o.lastError; log("paid", o.id, how, sig); };
+  // 1) Solana Pay: the payment carries the order's reference key
+  for (const s of await deps.pay.getSignaturesForAddress(new PublicKey(o.reference), { limit: 10 })) {
+    if (s.err || used(s.signature)) continue;
+    const r = await received(s.signature);
+    if (r && r.hasRef && r.amount >= o.amountLamports) return pay(s.signature, "reference");
+  }
+  // 2) some wallets drop the reference: accept a transfer of the exact quoted amount (unique to the lamport),
+  //    made to the treasury after this order was created
+  for (const s of await deps.pay.getSignaturesForAddress(new PublicKey(o.treasury), { limit: 25 })) {
+    if (s.err || used(s.signature)) continue;
+    if (s.blockTime && s.blockTime * 1000 < o.createdAt - 60e3) break; // newest first: older ones can't pay this order
+    const r = await received(s.signature);
+    if (r && r.amount === o.amountLamports) return pay(s.signature, "exact amount");
   }
 }
 
