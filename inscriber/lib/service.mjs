@@ -196,7 +196,11 @@ async function inscribe(o, S, save) {
     }
     const rates = await deps.feeRates();
     const feeRate = Math.max(o.feeRate, Math.min(rates[o.speed] || o.feeRate, o.feeRate * 1.5)); // we absorb moderate fee spikes
-    const funding = (await deps.utxos(w.funding.address)).filter((u) => u.value > POSTAGE);
+    // spend only confirmed coins or change from our own transactions: a deposit that gets replaced
+    // (RBF) would otherwise take every inscription built on it down with it
+    const mine = new Set(S.sent || []);
+    const funding = (await deps.utxos(w.funding.address)).filter((u) => u.value > POSTAGE && (u.status?.confirmed !== false || mine.has(u.txid)));
+    if (!funding.length) { o.note = "waiting for Bitcoin funds to confirm"; return; }
     const plan = planOrder({ wallet: w, specs, parent: archive ? archive.root : null, fundingUtxos: funding, feeRate, dest: o.btcAddress });
     o.plan = { txs: plan.txs.map((t) => ({ ...t, sent: false })), parent: plan.parent, chained: plan.chained,
       inscriptions: plan.inscriptions.map((x) => { const sp = specs.find((q) => q.kind === x.kind && !q._used && (q.genesis === !!x.genesis)) || {}; sp._used = true; return { ...x, title: sp.title || x.kind, contentType: sp.contentType || (x.delegate ? "delegate" : null) }; }) };
@@ -205,8 +209,17 @@ async function inscribe(o, S, save) {
   }
   for (const t of o.plan.txs) {
     if (t.sent) continue;
-    await deps.broadcast(t.hex);
-    t.sent = true; await save();
+    try { await deps.broadcast(t.hex); }
+    catch (e) {
+      if (!/missing|spent|conflict|orphan/i.test(e.message)) throw e;
+      // an input vanished (e.g. a replaced deposit): prune dead archive entries and plan this order again
+      log("order", o.id, "input gone, replanning:", e.message);
+      await repairArchive(S, o.mint);
+      delete o.plan; o.status = "paid"; o.note = "rebuilding after a dropped Bitcoin transaction";
+      await save(); return;
+    }
+    t.sent = true; (S.sent ||= []).push(t.txid); if (S.sent.length > 500) S.sent.splice(0, S.sent.length - 500);
+    await save();
   }
   // record archive
   const a = (S.archives[o.mint] ||= { mint: o.mint, name: o.name, symbol: o.symbol, image: o.image, verified: false, entries: [], createdAt: Date.now() });
@@ -220,6 +233,24 @@ async function inscribe(o, S, save) {
   for (const t of o.plan.txs) delete t.hex;
   o.status = "done"; o.doneAt = Date.now(); delete o.payload; await save();
   log("inscribed", o.id, o.inscriptions.map((x) => x.id).join(", "));
+}
+
+// Walk an archive back to its newest entry that still exists on Bitcoin. Entries whose transactions were
+// dropped are removed and their orders marked so they can be re-inscribed.
+async function repairArchive(S, mint) {
+  const a = S.archives[mint]; if (!a) return;
+  const alive = async (txid) => (await deps.esplora(`/tx/${txid}/status`).catch(() => null)) != null;
+  while (a.entries.length) {
+    const e = a.entries[a.entries.length - 1];
+    if (await alive(e.id.split("i")[0])) break;
+    a.entries.pop();
+    const ord = S.orders[e.order];
+    if (ord && ord.status === "done") { ord.status = "dropped"; ord.error = "Bitcoin dropped this inscription (its funding was replaced); it needs to be inscribed again."; }
+  }
+  const last = [...a.entries].reverse().find((e) => e.kind !== "collectibles");
+  if (!last) { delete S.archives[mint]; return; }
+  a.root = { id: last.id, utxo: { txid: last.id.split("i")[0], vout: 0, value: POSTAGE } };
+  a.chainDepth = 20; // check for a confirmation before chaining more on it
 }
 
 async function tick() {
