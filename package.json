@@ -20,4 +20,4 @@
   "devDependencies": {
     "esbuild": "^0.25.0"
   }
-}
+,"overrides":{"rpc-websockets":{"uuid":"^9.0.1"},"jayson":{"uuid":"^9.0.1"}}}
